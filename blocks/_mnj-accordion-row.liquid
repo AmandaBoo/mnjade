@@ -2,7 +2,8 @@
   Renders one expandable row of the MN JADE product accordion with native details and summary, for
   the product in context. Its text is either its own text setting or, with source set to the
   description's bullet list, the first bulleted list in the product description (the spec bullets),
-  which the stylesheet then hides in the description itself. The row only renders when the product's
+  which the stylesheet then hides in the description itself, minus bullets starting with a skipped
+  word (e.g. "Fit:", and "Total length:" on products with the skip tag). The row only renders when the product's
   Type is one of its product types (or none are set), its description passes the contains and
   excludes checks (all compared in lowercase) and it has text. In the theme editor without a
   product, every row with its own text shows.
@@ -50,7 +51,44 @@
     assign row_text = ''
     if product.description contains '<ul'
       assign list_body = product.description | split: '<ul' | slice: 1, 1 | first | split: '</ul>' | first
-      assign row_text = '<ul' | append: list_body | append: '</ul>'
+
+      # Bullets to leave out: always the skip list, and on products with the skip tag also the tagged list
+      assign skip_list = block.settings.skip_bullets
+      if block.settings.skip_tag != blank and block.settings.skip_bullets_tagged != blank
+        assign wanted_skip_tag = block.settings.skip_tag | downcase | strip
+        assign row_tags = product.tags | join: ',' | downcase | split: ','
+        for row_tag in row_tags
+          assign this_row_tag = row_tag | strip
+          if this_row_tag == wanted_skip_tag
+            assign skip_list = skip_list | append: ',' | append: block.settings.skip_bullets_tagged
+          endif
+        endfor
+      endif
+      assign skip_prefixes = skip_list | downcase | split: ','
+
+      assign list_items = list_body | split: '<li>'
+      assign kept_items = list_items.first
+      for list_item in list_items offset: 1
+        assign item_text = list_item | strip_html | strip | downcase
+        assign skip_item = false
+        for skip_prefix in skip_prefixes
+          assign prefix = skip_prefix | strip
+          if prefix != blank
+            assign prefix_size = prefix | size
+            assign item_start = item_text | slice: 0, prefix_size
+            if item_start == prefix
+              assign skip_item = true
+            endif
+          endif
+        endfor
+        unless skip_item
+          assign kept_items = kept_items | append: '<li>' | append: list_item
+        endunless
+      endfor
+
+      if kept_items contains '<li>'
+        assign row_text = '<ul' | append: kept_items | append: '</ul>'
+      endif
     endif
   endif
 
@@ -415,6 +453,24 @@
       "type": "richtext",
       "id": "text",
       "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "skip_bullets",
+      "label": "Leave out bullets starting with",
+      "info": "With the bullet list option. Comma-separated, e.g. Fit:"
+    },
+    {
+      "type": "text",
+      "id": "skip_bullets_tagged",
+      "label": "Also leave out, on tagged products",
+      "info": "Comma-separated, e.g. Total length:"
+    },
+    {
+      "type": "text",
+      "id": "skip_tag",
+      "label": "Tag for the extra bullets",
+      "info": "e.g. beaded"
     },
     {
       "type": "header",

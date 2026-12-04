@@ -15,7 +15,8 @@ stylesheet, a few small blocks and one line in `layout/theme.liquid`.
 | `blocks/mnj-empty-collection.liquid` | Message shown when a collection has no products. The text is a block setting |
 | `blocks/mnj-collection-tabs.liquid` | The shop page's underlined tabs. Collections are a block setting; the current one is marked in the HTML. The first tab can have its own label (`all`), and the row can be left-aligned or centred |
 | `blocks/mnj-product-accordion.liquid` | The product page's expandable rows under add to cart. Holds `_mnj-accordion-row` blocks and shows nothing when no row applies. When it shows rows, the description's spec bullets and bold-titled Sizing/Care paragraphs are hidden so they don't repeat (matched by the description block's `product_description` id) |
-| `blocks/_mnj-accordion-row.liquid` | One row: heading, Horizon icon and text (its own, or the product description's first bullet list), shown only for its product types (matched to the product's Type) and when the description contains, or doesn't contain, a phrase such as `sterling silver`. All settings |
+| `blocks/_mnj-accordion-row.liquid` | One row: heading, Horizon icon and text (its own, or the product description's first bullet list, minus bullets starting with skipped words: `Fit:` always, `Total length:` on products tagged `beaded`), shown only for its product types (matched to the product's Type) and when the description contains, or doesn't contain, a phrase such as `sterling silver`. All settings |
+| `blocks/mnj-bracelet-size.liquid` | Size chips on bracelets tagged `beaded`: every ¼ in from the smallest size (setting, 4.75 in) up to the product's Length option, made size selected. Radio buttons tied to the product form send the choice as a line item property (`Size: 5.25 in`), so all sizes share one stock count; sold out disables them and shows a note and a custom-order line. All wording is settings |
 | `blocks/mnj-social-profiles.liquid` | Not visible. Adds the shop's Instagram, TikTok and other profile links to the structured data search engines read. In the footer's group; links are block settings |
 | `blocks/mnj-custom-request-form.liquid` | The contact and custom order forms: labels above the fields and up to two dropdowns. Sends through Shopify's contact form; every label and option is a block setting |
 
@@ -70,8 +71,8 @@ It has to stay after `content_for_header` so it loads after Horizon's component 
   heading font), the `mnj-collection-tabs` section switched off (the header's shop dropdown replaces it),
   empty message, product grid with no side padding so it lines up with the heading, filters on with
   sorting, the item count on the right (grid density off), and a green circle with the logo and a `custom order form` label, linking to `/pages/custom`.
-- `templates/product.json`: carousel gallery with 72px thumbnails, arrows (shown on phones too) and zoom off, bordered details card (title, price, add to cart, then the description, like Maison Third), the
-  `mnj-product-accordion` under the description (`details`, the description's spec
+- `templates/product.json`: carousel gallery with 72px thumbnails, arrows (shown on phones too) and zoom off, bordered details card (title, price, add to cart, then the description, like Maison Third), the `mnj-bracelet-size` chips after the price (bracelets tagged
+  `beaded`), the `mnj-product-accordion` under the description (`details`, the description's spec
   bullets, for every product; sizing for bracelets; care for bracelets, plain necklaces, silver necklaces and earrings, in the product sheet's wording),
   `more little friends` panel using the recommendations block. Quantity and accelerated
   checkout are disabled static blocks. Sticky add to cart is off.
@@ -216,6 +217,7 @@ size, and the menu's font size and weight.
      and bottom padding and the icon flowers their 40px size
    - **Product options:** single-value options (`.variant-option[data-testid='variant-option-single']`) and an
      empty `variant-picker` are hidden on product pages
+   - **Cart:** the Length line is hidden for items with a chosen size (`.cart-items__variants-wrapper:has(.cart-items__properties)`)
    - **Sort menu:** `.sorting-filter__option` radios and `.sorting-filter__select` options by `value`
    - **Cards and gallery:** blob shapes (`--mnj-blob`, cycling by `:nth-child` of the card or image block)
      on `.card-gallery` images, the gallery's `slideshow-slides` images and `.slideshow-controls__thumbnail`

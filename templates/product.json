@@ -234,7 +234,7 @@
                   "settings": {
                     "heading": "sizing",
                     "icon": "ruler",
-                    "text": "<p>Measure your wrist with a soft tape measure and choose a matching length for a comfortable fit, or size up ½\" for a loose fit.</p>",
+                    "text": "<p>Measure your wrist with a soft tape measure.</p><ul><li>Snug fit: Add about ¼ inch for a bracelet that stays close without restriction.</li><li>Classic fit: Add ½ inch for gentle movement and everyday comfort.</li><li>Drape fit: Add ¾ inch or more for a loose, easy drape with elegant motion.</li></ul>",
                     "product_types": "bracelet, bracelets",
                     "description_contains": "",
                     "description_excludes": "rope cord",
@@ -316,7 +316,10 @@
                     "text": "",
                     "product_types": "",
                     "description_contains": "",
-                    "description_excludes": ""
+                    "description_excludes": "",
+                    "skip_bullets": "Fit:",
+                    "skip_bullets_tagged": "Total length:",
+                    "skip_tag": "beaded"
                   },
                   "blocks": {}
                 }
@@ -330,11 +333,26 @@
                 "care_necklace_silver",
                 "care_earrings"
               ]
+            },
+            "bracelet_size": {
+              "type": "mnj-bracelet-size",
+              "settings": {
+                "label": "size",
+                "min_size": "4.75",
+                "unit": "in",
+                "property_name": "Size",
+                "tag": "beaded",
+                "product_types": "bracelet",
+                "sold_out_text": "sold out",
+                "custom_text": "want something similar in your size? <a href=\"/pages/custom\">ask for a custom</a>"
+              },
+              "blocks": {}
             }
           },
           "block_order": [
             "text_GnyQiN",
             "price_a7krng",
+            "bracelet_size",
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi",
             "product_description_LfDYCg",

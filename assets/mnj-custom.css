@@ -596,6 +596,12 @@ media-gallery slideshow-slides img:not(.dialog-zoomed-gallery *),
   background-color: #f6f6f3;
 }
 
+/* Cart: when an item carries a chosen size (the bracelet size chips' "Size: 5.25 in"), its Length option,
+   the size it was made at, is hidden so the cart shows one size */
+.cart-items__variants-wrapper:has(.cart-items__properties) .cart-items__variants {
+  display: none;
+}
+
 /* Cart: rows with lines above and below, Quicksand names, no repeated unit price */
 .cart-items__table {
   border-block-start: 1px solid var(--color-input-border);

@@ -1,0 +1,346 @@
+{% doc %}
+  Renders size chips for a resizable bracelet: every quarter step from the minimum size up to the
+  size it was made, which is the product's Length option (e.g. "6.5 in"). The chips are radio
+  buttons tied to the product form, so the chosen size reaches the cart and order as a line item
+  property ("Size: 5.25 in") while all sizes share the product's one stock count. The made size is
+  selected by default (none when sold out). Shows only on products with the set tag and product types; when the product
+  is sold out the chips are disabled and a sold-out note and custom-order line show instead.
+
+  @example
+  {% content_for 'block', type: 'mnj-bracelet-size', id: 'bracelet_size' %}
+{% enddoc %}
+
+{% liquid
+  assign product = closest.product
+  assign show_block = false
+  assign max_quarters = 0
+
+  if product != blank
+    assign show_block = true
+
+    if block.settings.tag != blank
+      assign wanted_tag = block.settings.tag | downcase | strip
+      assign product_tags = product.tags | join: ',' | downcase | split: ','
+      assign has_tag = false
+      for product_tag in product_tags
+        assign this_tag = product_tag | strip
+        if this_tag == wanted_tag
+          assign has_tag = true
+        endif
+      endfor
+      unless has_tag
+        assign show_block = false
+      endunless
+    endif
+
+    if block.settings.product_types != blank
+      assign product_type = product.type | downcase | strip
+      assign types = block.settings.product_types | downcase | split: ','
+      assign type_match = false
+      for type in types
+        assign wanted_type = type | strip
+        if wanted_type == product_type
+          assign type_match = true
+        endif
+      endfor
+      unless type_match
+        assign show_block = false
+      endunless
+    endif
+
+    for option in product.options_with_values
+      assign option_name = option.name | downcase | strip
+      if option_name == 'length'
+        assign made_size = option.selected_value | split: ' ' | first | times: 1.0
+        assign max_quarters = made_size | times: 4 | round
+      endif
+    endfor
+  endif
+
+  assign min_quarters = block.settings.min_size | times: 4 | round
+  if max_quarters < min_quarters
+    assign show_block = false
+  endif
+
+  assign available = product.selected_or_first_available_variant.available
+  assign form_id = 'BuyButtons-ProductForm-' | append: section.id
+  assign input_name = 'properties[' | append: block.settings.property_name | append: ']'
+%}
+
+{% if show_block %}
+  <fieldset
+    class="mnj-bracelet-size{% unless available %} mnj-bracelet-size--sold-out{% endunless %}"
+    {{ block.shopify_attributes }}
+  >
+    <legend class="mnj-bracelet-size__label">{{ block.settings.label | escape }}</legend>
+    <div class="mnj-bracelet-size__chips">
+      {% for quarters in (min_quarters..max_quarters) %}
+        {% liquid
+          assign whole = quarters | divided_by: 4
+          assign remainder = quarters | modulo: 4
+          case remainder
+            when 1
+              assign size_label = whole | append: '.25'
+            when 2
+              assign size_label = whole | append: '.5'
+            when 3
+              assign size_label = whole | append: '.75'
+            else
+              assign size_label = whole | append: ''
+          endcase
+          assign size_value = size_label | append: ' ' | append: block.settings.unit
+          assign input_id = 'MnjBraceletSize-' | append: block.id | append: '-' | append: quarters
+        %}
+        <input
+          class="mnj-bracelet-size__input"
+          type="radio"
+          id="{{ input_id }}"
+          name="{{ input_name | escape }}"
+          value="{{ size_value | escape }}"
+          form="{{ form_id }}"
+          {% if quarters == max_quarters and available %}
+            checked
+          {% endif %}
+          {% unless available %}
+            disabled
+          {% endunless %}
+        >
+        <label class="mnj-bracelet-size__chip" for="{{ input_id }}">{{ size_value | escape }}</label>
+      {% endfor %}
+    </div>
+    {% unless available %}
+      {% if block.settings.sold_out_text != blank %}
+        <p class="mnj-bracelet-size__sold-out">{{ block.settings.sold_out_text | escape }}</p>
+      {% endif %}
+      {% if block.settings.custom_text != blank %}
+        <p class="mnj-bracelet-size__custom">{{ block.settings.custom_text }}</p>
+      {% endif %}
+    {% endunless %}
+  </fieldset>
+{% endif %}
+
+{% stylesheet %}
+  .mnj-bracelet-size {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .mnj-bracelet-size__label {
+    padding: 0;
+    margin-block-end: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .mnj-bracelet-size__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mnj-bracelet-size__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mnj-bracelet-size__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    height: 40px;
+    padding-inline: 14px;
+    border: 1.5px solid var(--color-input-border);
+    border-radius: 999px;
+    background-color: var(--color-input-background);
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--animation-speed) var(--animation-easing),
+      color var(--animation-speed) var(--animation-easing);
+  }
+
+  .mnj-bracelet-size__chip:hover {
+    border-color: var(--color-foreground);
+  }
+
+  .mnj-bracelet-size__input:checked + .mnj-bracelet-size__chip {
+    border-color: var(--color-foreground);
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .mnj-bracelet-size__input:focus-visible + .mnj-bracelet-size__chip {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  .mnj-bracelet-size--sold-out .mnj-bracelet-size__input + .mnj-bracelet-size__chip,
+  .mnj-bracelet-size__input:disabled + .mnj-bracelet-size__chip {
+    border-style: dashed;
+    border-color: var(--color-input-border);
+    background-color: transparent;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-40));
+    cursor: default;
+  }
+
+  .mnj-bracelet-size--sold-out .mnj-bracelet-size__label {
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-60));
+  }
+
+  .mnj-bracelet-size__sold-out,
+  .mnj-bracelet-size__custom {
+    margin: 0;
+    font-size: 0.8125rem;
+  }
+
+  .mnj-bracelet-size__sold-out {
+    margin-block-start: 4px;
+    font-weight: 600;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-60));
+  }
+
+  .mnj-bracelet-size__custom {
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
+  }
+
+  .mnj-bracelet-size__custom a {
+    color: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mnj-bracelet-size__chip {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "MN JADE bracelet size",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "size"
+    },
+    {
+      "type": "select",
+      "id": "min_size",
+      "label": "Smallest size",
+      "options": [
+        {
+          "value": "4",
+          "label": "4 in"
+        },
+        {
+          "value": "4.25",
+          "label": "4.25 in"
+        },
+        {
+          "value": "4.5",
+          "label": "4.5 in"
+        },
+        {
+          "value": "4.75",
+          "label": "4.75 in"
+        },
+        {
+          "value": "5",
+          "label": "5 in"
+        },
+        {
+          "value": "5.25",
+          "label": "5.25 in"
+        },
+        {
+          "value": "5.5",
+          "label": "5.5 in"
+        },
+        {
+          "value": "5.75",
+          "label": "5.75 in"
+        },
+        {
+          "value": "6",
+          "label": "6 in"
+        },
+        {
+          "value": "6.25",
+          "label": "6.25 in"
+        },
+        {
+          "value": "6.5",
+          "label": "6.5 in"
+        }
+      ],
+      "default": "4.75",
+      "info": "Chips go from this size up to the product's Length option, in quarter steps."
+    },
+    {
+      "type": "text",
+      "id": "unit",
+      "label": "Unit shown after each size",
+      "default": "in"
+    },
+    {
+      "type": "text",
+      "id": "property_name",
+      "label": "Name on the cart and order",
+      "default": "Size",
+      "info": "The chosen size shows as, for example, Size: 5.25 in."
+    },
+    {
+      "type": "header",
+      "content": "Show on"
+    },
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "Products with the tag",
+      "default": "beaded",
+      "info": "Leave empty to skip this check."
+    },
+    {
+      "type": "text",
+      "id": "product_types",
+      "label": "Product types",
+      "default": "bracelet",
+      "info": "Comma-separated, matched to each product's Type. Leave empty for every product."
+    },
+    {
+      "type": "header",
+      "content": "Sold out"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_text",
+      "label": "Sold out note",
+      "default": "sold out"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "custom_text",
+      "label": "Custom order line",
+      "default": "want something similar in your size? <a href=\"/pages/custom\">ask for a custom</a>"
+    }
+  ],
+  "presets": [
+    {
+      "name": "MN JADE bracelet size"
+    }
+  ]
+}
+{% endschema %}
