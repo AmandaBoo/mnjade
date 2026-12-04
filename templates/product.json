@@ -340,7 +340,7 @@
                 "label": "size",
                 "min_size": "4.75",
                 "unit": "in",
-                "property_name": "Size",
+                "property_name": "Your size",
                 "tag": "beaded",
                 "product_types": "bracelet",
                 "sold_out_text": "sold out",
