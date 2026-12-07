@@ -19,8 +19,8 @@
             "heading": "20% off everything",
             "size": 400,
             "offset": 48,
-            "background_color": "#FAF6EC",
-            "eyebrow_color": "#2F5D46",
+            "background_color": "#faf6ec",
+            "eyebrow_color": "#2f5d46",
             "heading_color": "{{ settings.color_palette.foreground }}"
           },
           "blocks": {}
@@ -45,7 +45,7 @@
       "name": "t:names.hero",
       "settings": {
         "media_type_1": "image",
-        "image_1": "shopify://shop_images/IMG_5650.jpg",
+        "image_1": "shopify://shop_images/74741737-A7C7-4A46-ACE8-7858D0F984B4.heic",
         "media_type_2": "image",
         "stack_media_on_mobile": false,
         "custom_mobile_media": false,
