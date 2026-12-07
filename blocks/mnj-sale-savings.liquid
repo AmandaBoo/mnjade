@@ -1,0 +1,87 @@
+{% doc %}
+  Renders a small "save 20%" pill for a product on sale: the selected variant's compare-at price is
+  higher than its price. The percentage is rounded to a whole number and replaces [percent] in the
+  label. Renders nothing when the product isn't on sale.
+
+  @example
+  {% content_for 'block', type: 'mnj-sale-savings', id: 'sale_savings' %}
+{% enddoc %}
+
+{% liquid
+  assign product = closest.product
+  assign variant = product.selected_or_first_available_variant
+  assign percent = 0
+  if variant.compare_at_price > variant.price
+    assign saved = variant.compare_at_price | minus: variant.price | times: 100.0
+    assign percent = saved | divided_by: variant.compare_at_price | round
+  endif
+%}
+
+{% if percent > 0 and block.settings.label != blank %}
+  <div
+    class="mnj-sale-savings"
+    style="
+      --mnj-sale-savings-background: {{ block.settings.background_color }};
+      --mnj-sale-savings-color: {{ block.settings.text_color }};
+    "
+    {{ block.shopify_attributes }}
+  >
+    <span class="mnj-sale-savings__pill">
+      {{- block.settings.label | replace: '[percent]', percent | escape -}}
+    </span>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  /* Sits 10px above the price: cancels most of the surrounding group's gap */
+  .mnj-sale-savings {
+    display: flex;
+    min-width: 0;
+    margin-block-end: calc(10px - var(--gap, 0px));
+  }
+
+  .mnj-sale-savings__pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding-inline: 10px;
+    border-radius: 999px;
+    background-color: var(--mnj-sale-savings-background);
+    color: var(--mnj-sale-savings-color);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "MN JADE sale savings",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Label",
+      "default": "save [percent]%",
+      "info": "[percent] becomes the saving, e.g. save 20%. Shows only on products with a compare-at price."
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#7EBD7C"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#1F2320"
+    }
+  ],
+  "presets": [
+    {
+      "name": "MN JADE sale savings"
+    }
+  ]
+}
+{% endschema %}

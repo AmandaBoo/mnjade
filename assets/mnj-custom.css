@@ -993,3 +993,46 @@ media-gallery slideshow-slides img:not(.dialog-zoomed-gallery *),
   font-family: var(--font-body--family);
   font-size: 0.9375rem;
 }
+
+/* Sales: products with a compare-at price. The sale badge's colours, corner and position are
+   Horizon's badge settings (Theme settings > Badges); this sizes the pill and shows the sale price
+   in green after the struck-through price (cards, search, product page, cart). --mnj-sale-color is
+   the sale price green */
+:root {
+  --mnj-sale-color: #2f5d46;
+}
+
+.product-badges__badge.color-custom-badge-sale {
+  min-height: 30px;
+  padding-inline: 12px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.compare-at-price ~ .price {
+  color: var(--mnj-sale-color);
+  font-weight: 700;
+}
+
+/* Cart: sale rows bring back the unit price (hidden on other rows) to show the struck-through
+   price before the green sale price, and the line total turns green */
+.cart-items__unit-price-wrapper:has(.compare-at-price) {
+  display: block;
+}
+
+.cart-items__unit-price-wrapper div:has(> .compare-at-price) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.cart-items__unit-price-wrapper div:has(> .compare-at-price) > .compare-at-price {
+  order: -1;
+}
+
+.cart-items__unit-price-wrapper div:has(> .compare-at-price) > span:not(.visually-hidden),
+.cart-items__table-row:has(.cart-items__unit-price-wrapper .compare-at-price) .cart-items__price {
+  color: var(--mnj-sale-color);
+  font-weight: 700;
+}

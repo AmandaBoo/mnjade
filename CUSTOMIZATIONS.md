@@ -17,6 +17,8 @@ stylesheet, a few small blocks and one line in `layout/theme.liquid`.
 | `blocks/mnj-product-accordion.liquid` | The product page's expandable rows under add to cart. Holds `_mnj-accordion-row` blocks and shows nothing when no row applies. When it shows rows, the description's spec bullets and bold-titled Sizing/Care paragraphs are hidden so they don't repeat (matched by the description block's `product_description` id) |
 | `blocks/_mnj-accordion-row.liquid` | One row: heading, Horizon icon and text (its own, or the product description's first bullet list, minus bullets starting with skipped words: `Fit:` always, `Total length:` on products tagged `beaded`), shown only for its product types (matched to the product's Type) and when the description contains, or doesn't contain, a phrase such as `sterling silver`. All settings |
 | `blocks/mnj-bracelet-size.liquid` | Size chips on bracelets tagged `beaded`: every ¼ in from the smallest size (setting, 4.75 in) up to the product's Length option, made size selected. Radio buttons tied to the product form send the choice as a line item property (`Your size: 5.25 in`), so all sizes share one stock count; sold out disables them and shows a note and a custom-order line. All wording is settings |
+| `blocks/mnj-sale-savings.liquid` | `save 20%` pill just above the product page price, only when the selected variant has a compare-at price. The label (`[percent]` becomes the number) and colours are settings |
+| `blocks/mnj-promo-card.liquid` | Blob-shaped promotion card in the home hero's top-left corner (`✿ soft launch ✿` / `20% off everything`). Top line, headline, size, offset and colours are settings; delete the block or empty both lines when the sale ends |
 | `blocks/mnj-social-profiles.liquid` | Not visible. Adds the shop's Instagram, TikTok and other profile links to the structured data search engines read. In the footer's group; links are block settings |
 | `blocks/mnj-custom-request-form.liquid` | The contact and custom order forms: labels above the fields and up to two dropdowns. Sends through Shopify's contact form; every label and option is a block setting |
 
@@ -52,7 +54,9 @@ It has to stay after `content_for_header` so it loads after Horizon's component 
 - **Product cards:** quick add, hover image and card carousel off; hover effect none.
 - **Cart:** cart page instead of drawer; discount code, installments and accelerated
   checkout buttons off; currency codes off on cart items and totals.
-- **Popover border:** color4. **Sale badge background:** color3.
+- **Popover border:** color4.
+- **Sale badge:** `#2F5D46` dark green with `#FAF6EC` text, in the heading font (top-left, Horizon's
+  default position). It shows on any product with a compare-at price.
 
 ## Templates and section groups changed
 
@@ -64,18 +68,20 @@ It has to stay after `content_for_header` so it loads after Horizon's component 
 - `sections/footer-group.json`: newsletter section, policy list and old columns removed;
   one centered group with a divider, the flower mark image and the `footer` menu; copyright
   with "Powered by Shopify" off.
-- `templates/index.json`: hero with the sticker, `✿ favorites ✿` product list (the manual
+- `templates/index.json`: hero with the `mnj-promo-card` and the sticker, `✿ favorites ✿` product list (the manual
   `favorites` collection, first 3 in its manual order) with a
   `shop all` button, `follow along` panel with four image blocks and `instagram` and `tiktok` buttons side by side.
 - `templates/collection.json`: large left-aligned `✿ collection title ✿` heading (custom size 3.5rem in the
   heading font), the `mnj-collection-tabs` section switched off (the header's shop dropdown replaces it),
   empty message, product grid with no side padding so it lines up with the heading, filters on with
   sorting, the item count on the right (grid density off), and a green circle with the logo and a `custom order form` label, linking to `/pages/custom`.
-- `templates/product.json`: carousel gallery with 72px thumbnails, arrows (shown on phones too) and zoom off, bordered details card (title, price, add to cart, then the description, like Maison Third), the `mnj-bracelet-size` chips after the price (bracelets tagged
+- `templates/product.json`: carousel gallery with 72px thumbnails, arrows (shown on phones too) and zoom off, bordered details card (title, the `mnj-sale-savings` pill, price, add to cart, then the description, like Maison Third), the `mnj-bracelet-size` chips after the price (bracelets tagged
   `beaded`), the `mnj-product-accordion` under the description (`details`, the description's spec
   bullets, for every product; sizing for bracelets; care for bracelets, plain necklaces, silver necklaces and earrings, in the product sheet's wording),
   `more little friends` panel using the recommendations block. Quantity and accelerated
   checkout are disabled static blocks. Sticky add to cart is off.
+- Product cards in the home, shop, search, 404 and `more little friends` sections and the product page price show the struck-through
+  compare-at price before the sale price ("Show sale price first" off).
 - `templates/cart.json`: `your cart` title, gray summary panel, `keep shopping` link.
 - `templates/page.json` (the default page template, used by faqs and any new page): `✿ page title ✿`,
   the page's text in a gray panel, and a `say hi` link to the contact page. This replaced an `info` template.
@@ -116,6 +122,10 @@ Neither runs in the theme editor. If the `shop` handle changes, update both.
   `how it works` on custom.
 - **Form messages** from the contact and custom pages arrive in the store's contact email, marked
   `contact` or `custom request`.
+- **Sales:** set a compare-at price on the variant (the soft launch: 20% off every product, through
+  12/31). The badge, struck-through price, green sale price and `save %` pill all follow from it; take
+  the compare-at prices off to end a sale. Free shipping over $75 is a shipping rate in Settings >
+  Shipping and delivery; the announcement bar only states it.
 - **Collections:** handles `shop`, `necklaces`, `bracelets`, `earrings`, `charms`, plus `favorites`
   (manual, not in the menu) for the homepage. The `shop` collection is
   automated (every product not tagged `hidden`) and titled `shop`, which is its page heading; its tab says
@@ -171,6 +181,11 @@ Neither runs in the theme editor. If the `shop` handle changes, update both.
   struck through.
 - **Favorites row:** cards fill the row at about 443px wide rather than the design's 400px.
 - **Announcement bar and pinned header:** the bar keeps its own colour and wording, not the design's.
+- **Sales:** no flower on the sale badge and it stays top-left (owner's choice). The `save %` pill sits on
+  its own line just above the price (owner's choice), not beside it, and is dark text on light green because the design's cream
+  text there would be about 2:1 contrast. Not built yet: the `sale items are final sale` note (owner:
+  later; soft launch items are not final sale), the cart's `✿ sale` tag and `you saved` line (the cart
+  summary is Horizon's own block and takes no added blocks), and a `sale` tab.
 - **Blob photos:** the design's five still shapes; product cards also morph on hover (phones: a slow
   drift), which the design can't show. The product page's own photo stays still.
 - **Muted text:** `#888888` on white is about 3.5:1, below the 4.5:1 guideline for small text.
@@ -186,6 +201,7 @@ Settings can't reach these, so change them in `assets/mnj-custom.css`:
 - `#f6f6f3` with a `#e3e4de` outline: the cart summary fill, needed because Horizon drops it on phones, and the policy
   page panel, because policy pages don't get the theme's colour settings
 - `#5c605b`: prices in the search overlay
+- `--mnj-sale-color` (`#2f5d46`): sale prices on cards, the product page and the cart
 - `#b9bbb4`: the outline of unselected product thumbnails
 - `--mnj-blob-1` to `-5` and `--mnj-blob-hover`: the blob shapes
 - `17 17 17` at 0.35: the dim behind the search overlay

@@ -1,0 +1,133 @@
+{% doc %}
+  Renders a blob-shaped promotion card with a small top line and a headline, e.g. "✿ soft launch ✿"
+  over "20% off everything". In the hero it sits in the top-left corner while the section's other
+  blocks keep the section's own alignment. Renders nothing when both lines are empty.
+
+  @example
+  {% content_for 'block', type: 'mnj-promo-card', id: 'promo_card' %}
+{% enddoc %}
+
+{% if block.settings.eyebrow != blank or block.settings.heading != blank %}
+  <div
+    class="mnj-promo-card"
+    style="
+      --mnj-promo-card-size: {{ block.settings.size }}px;
+      --mnj-promo-card-offset: {{ block.settings.offset }}px;
+      --mnj-promo-card-background: {{ block.settings.background_color }};
+      --mnj-promo-card-eyebrow-color: {{ block.settings.eyebrow_color }};
+      --mnj-promo-card-heading-color: {{ block.settings.heading_color }};
+    "
+    {{ block.shopify_attributes }}
+  >
+    {% if block.settings.eyebrow != blank %}
+      <p class="mnj-promo-card__eyebrow">{{ block.settings.eyebrow | escape }}</p>
+    {% endif %}
+    {% if block.settings.heading != blank %}
+      <h2 class="mnj-promo-card__heading">{{ block.settings.heading | escape }}</h2>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .mnj-promo-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    align-self: flex-start;
+    width: min(var(--mnj-promo-card-size), 62vw);
+    aspect-ratio: 1;
+    margin: min(var(--mnj-promo-card-offset), 5vw);
+    margin-block-end: auto;
+    padding: clamp(20px, 3vw, 40px);
+    border-radius: var(--mnj-blob-1, 50%);
+    background: var(--mnj-promo-card-background);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .mnj-promo-card__eyebrow,
+  .mnj-promo-card__heading {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.25rem, 3.2vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .mnj-promo-card__eyebrow {
+    color: var(--mnj-promo-card-eyebrow-color);
+  }
+
+  .mnj-promo-card__heading {
+    color: var(--mnj-promo-card-heading-color);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "MN JADE promo card",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Top line",
+      "default": "✿ soft launch ✿"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Headline",
+      "default": "20% off everything"
+    },
+    {
+      "type": "range",
+      "id": "size",
+      "label": "Size",
+      "min": 200,
+      "max": 480,
+      "step": 10,
+      "unit": "px",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "offset",
+      "label": "Space from the edge",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#FAF6EC"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Top line color",
+      "default": "#2F5D46"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Headline color",
+      "default": "{{ settings.color_palette.foreground }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "MN JADE promo card"
+    }
+  ]
+}
+{% endschema %}

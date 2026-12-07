@@ -12,6 +12,19 @@
     "hero_iLBwPd": {
       "type": "hero",
       "blocks": {
+        "promo_card": {
+          "type": "mnj-promo-card",
+          "settings": {
+            "eyebrow": "✿ soft launch ✿",
+            "heading": "20% off everything",
+            "size": 400,
+            "offset": 48,
+            "background_color": "#FAF6EC",
+            "eyebrow_color": "#2F5D46",
+            "heading_color": "{{ settings.color_palette.foreground }}"
+          },
+          "blocks": {}
+        },
         "sticker": {
           "type": "mnj-sticker",
           "settings": {
@@ -26,6 +39,7 @@
         }
       },
       "block_order": [
+        "promo_card",
         "sticker"
       ],
       "name": "t:names.hero",
@@ -249,7 +263,7 @@
                   "type": "price",
                   "name": "t:names.product_price",
                   "settings": {
-                    "show_sale_price_first": true,
+                    "show_sale_price_first": false,
                     "show_installments": false,
                     "show_tax_info": false,
                     "type_preset": "paragraph",
