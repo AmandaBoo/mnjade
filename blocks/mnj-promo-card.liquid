@@ -1,7 +1,8 @@
 {% doc %}
-  Renders a blob-shaped promotion card with a small top line and a headline, e.g. "✿ soft launch ✿"
-  over "20% off everything". In the hero it sits in the top-left corner while the section's other
-  blocks keep the section's own alignment. Renders nothing when both lines are empty.
+  Renders a blob-shaped promotion card with a top line, a headline and a small bottom line, e.g.
+  "✿ soft launch ✿" over "20% off everything" over "ends 12/31" (the bottom line takes the top line's
+  color). In the hero it sits in the top-left corner while the section's other blocks keep the
+  section's own alignment. Renders nothing when the top line and headline are both empty.
 
   @example
   {% content_for 'block', type: 'mnj-promo-card', id: 'promo_card' %}
@@ -24,6 +25,9 @@
     {% endif %}
     {% if block.settings.heading != blank %}
       <h2 class="mnj-promo-card__heading">{{ block.settings.heading | escape }}</h2>
+    {% endif %}
+    {% if block.settings.note != blank %}
+      <p class="mnj-promo-card__note">{{ block.settings.note | escape }}</p>
     {% endif %}
   </div>
 {% endif %}
@@ -66,6 +70,14 @@
   .mnj-promo-card__heading {
     color: var(--mnj-promo-card-heading-color);
   }
+
+  .mnj-promo-card__note {
+    margin: 0;
+    color: var(--mnj-promo-card-eyebrow-color);
+    font-family: var(--font-heading--family);
+    font-size: clamp(1rem, 1.8vw, 1.375rem);
+    font-weight: 600;
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -84,6 +96,13 @@
       "id": "heading",
       "label": "Headline",
       "default": "20% off everything"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Bottom line",
+      "default": "ends 12/31",
+      "info": "Smaller, in the top line color. Leave empty to hide."
     },
     {
       "type": "range",
