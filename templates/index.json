@@ -15,9 +15,9 @@
         "promo_card": {
           "type": "mnj-promo-card",
           "settings": {
-            "eyebrow": "✿ soft launch ✿",
+            "eyebrow": "✿ holiday sale ✿",
             "heading": "20% off everything",
-            "note": "ends 12/31",
+            "note": "ends 12/31 11:59PM CST",
             "size": 400,
             "offset": 48,
             "background_color": "#faf6ec",

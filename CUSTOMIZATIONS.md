@@ -18,7 +18,7 @@ stylesheet, a few small blocks and one line in `layout/theme.liquid`.
 | `blocks/_mnj-accordion-row.liquid` | One row: heading, Horizon icon and text (its own, or the product description's first bullet list, minus bullets starting with skipped words: `Fit:` always, `Total length:` on products tagged `beaded`), shown only for its product types (matched to the product's Type) and when the description contains, or doesn't contain, a phrase such as `sterling silver`. All settings |
 | `blocks/mnj-bracelet-size.liquid` | Size chips on bracelets tagged `beaded`: every ¼ in from the smallest size (setting, 4.75 in) up to the product's Length option, made size selected. Radio buttons tied to the product form send the choice as a line item property (`Your size: 5.25 in`), so all sizes share one stock count; sold out disables them and shows a note and a custom-order line. All wording is settings |
 | `blocks/mnj-sale-savings.liquid` | `save 20%` pill just above the product page price, only when the selected variant has a compare-at price. The label (`[percent]` becomes the number) and colours are settings |
-| `blocks/mnj-promo-card.liquid` | Blob-shaped promotion card in the home hero's top-left corner (`✿ soft launch ✿` / `20% off everything` / a smaller `ends 12/31` in the top line's green). Top line, headline, bottom line, size, offset and colours are settings; delete the block or empty both lines when the sale ends |
+| `blocks/mnj-promo-card.liquid` | Blob-shaped promotion card in the home hero's top-left corner (`✿ holiday sale ✿` / `20% off everything` / a smaller `ends 12/31 11:59PM CST` in the top line's green). Top line, headline, bottom line, size, offset and colours are settings; delete the block or empty both lines when the sale ends |
 | `blocks/mnj-social-profiles.liquid` | Not visible. Adds the shop's Instagram, TikTok and other profile links to the structured data search engines read. In the footer's group; links are block settings |
 | `blocks/mnj-custom-request-form.liquid` | The contact and custom order forms: labels above the fields and up to two dropdowns. Sends through Shopify's contact form; every label and option is a block setting |
 
@@ -122,8 +122,8 @@ Neither runs in the theme editor. If the `shop` handle changes, update both.
   `how it works` on custom.
 - **Form messages** from the contact and custom pages arrive in the store's contact email, marked
   `contact` or `custom request`.
-- **Sales:** set a compare-at price on the variant (the soft launch: 20% off every product, through
-  12/31). The badge, struck-through price, green sale price and `save %` pill all follow from it; take
+- **Sales:** set a compare-at price on the variant (the holiday sale, which started as the soft launch: 20% off every
+  product, through 12/31 11:59PM CST). The badge, struck-through price, green sale price and `save %` pill all follow from it; take
   the compare-at prices off to end a sale. Free shipping over $75 is a shipping rate in Settings >
   Shipping and delivery; the announcement bar only states it.
 - **Collections:** handles `shop`, `necklaces`, `bracelets`, `earrings`, `charms`, plus `favorites`
